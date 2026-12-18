@@ -1,18 +1,18 @@
 # Notebar
 
-A fast, private notes app that lives in your Mac's menu bar. Click the icon, write, close. No Dock icon, no save button, no account.
+A fast, private notes app that lives in your Mac's menu bar.
 
 ![Notebar demo](docs/demo.gif)
 
 ## Features
 - **Private notes**: lock any note behind Touch ID or your Mac password. Locked notes never show their text in the list.
 - **Code tab**: a small editor with syntax highlighting (Python, JavaScript, Swift, C++, Java), line numbers, auto-indent, and Tab/Shift-Tab indenting. Smart quotes and autocorrect are off, so code stays code.
-- **Scratch tab** for throwaway text, always one click away.
+- **Scratch tab** for throwaway text or whenever you want to jot something down.
 - **Tabs** to organize notes, with every note shown under **Notes**. Deleting a tab keeps its notes.
 - **Autosave on every keystroke.**
 
 ## Install
-Requires macOS 13+ and the Swift toolchain (`xcode-select --install`). No Xcode project needed.
+Requires macOS 13+ and the Swift toolchain (`xcode-select --install`).
 
     git clone https://github.com/neilhu0319/Notes-for-Mac-Menu-Bar.git
     cd Notes-for-Mac-Menu-Bar
