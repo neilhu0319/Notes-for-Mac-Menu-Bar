@@ -64,6 +64,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     // While pinned, clicking the password prompt (which belongs to another process, so the click
     // monitor sees it) doesn't close the panel, and so doesn't cancel the prompt.
     static func setPinned(_ pinned: Bool) {
-        shared?.pinned = pinned
+        guard let shared else { return }
+        shared.pinned = pinned
+        // When the prompt goes away, take focus back. Otherwise the panel keeps drawing its
+        // controls in the grey "inactive window" style (an ON switch looks OFF) and typing
+        // doesn't reach the note until you click into it.
+        if !pinned {
+            NSApp.activate(ignoringOtherApps: true)
+            shared.popover.contentViewController?.view.window?.makeKey()
+        }
     }
 }

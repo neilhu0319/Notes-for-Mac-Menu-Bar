@@ -8,7 +8,7 @@ struct NoteTab: Codable, Identifiable, Hashable {
 
 struct Note: Codable, Identifiable, Hashable {
     var id = UUID()
-    var tabID: UUID?          // nil = not in any tab (still shows under "All")
+    var tabID: UUID?          // nil = not in any tab (still shows under "Notes")
     // Optional on purpose: notes saved before titles existed have no "name" key in the JSON.
     // Codable treats a missing key as nil for Optionals, but as a load error for plain Strings.
     var name: String?
@@ -29,7 +29,7 @@ struct Note: Codable, Identifiable, Hashable {
 }
 
 struct NotesData: Codable {
-    var tabs: [NoteTab] = [NoteTab(name: "General")]
+    var tabs: [NoteTab] = []   // start with no tabs: notes live under "Notes" until you make some
     var notes: [Note] = []
     var scratch: String?      // the Scratch tab's text; Optional so older notes.json files still load
     var code: String?         // the Code tab's text (Optional for the same reason)
@@ -123,7 +123,7 @@ final class NotesStore: ObservableObject {
         data.tabs[i].name = name
     }
 
-    // Deleting a tab keeps its notes (they fall back to "All") so you never lose writing by accident.
+    // Deleting a tab keeps its notes (they fall back to "Notes") so you never lose writing by accident.
     func deleteTab(_ id: UUID) {
         var d = data   // mutate a copy, assign once -> one save instead of many
         d.tabs.removeAll { $0.id == id }

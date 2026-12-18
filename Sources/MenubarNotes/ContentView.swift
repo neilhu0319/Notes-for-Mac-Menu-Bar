@@ -4,7 +4,7 @@ import LocalAuthentication
 struct ContentView: View {
     @EnvironmentObject var store: NotesStore
 
-    @State private var selectedTab: UUID? = nil      // nil = "All"
+    @State private var selectedTab: UUID? = nil      // nil = "Notes" (every note)
     @State private var showScratch = true            // true = the Scratch tab is showing (the default)
     @State private var showCode = false              // true = the Code tab is showing
     @State private var openNoteID: UUID? = nil       // nil = showing the list
@@ -57,7 +57,7 @@ struct ContentView: View {
                     .padding(.horizontal, 10).padding(.vertical, 4)
                     .background(showCode ? Color.accentColor.opacity(0.25) : .clear,
                                 in: RoundedRectangle(cornerRadius: 6))
-                tabButton("All", id: nil)
+                tabButton("Notes", id: nil)
                 ForEach(store.data.tabs) { tab in
                     tabButton(tab.name, id: tab.id)
                         .contextMenu {   // right-click a tab
@@ -243,7 +243,7 @@ struct ContentView: View {
         case .note: return "Delete this note?"
         case .tab(let id):
             let name = store.data.tabs.first { $0.id == id }?.name ?? "tab"
-            return "Delete \"\(name)\"? Its notes stay in All."
+            return "Delete \"\(name)\"? Its notes stay in Notes."
         case nil: return ""
         }
     }
