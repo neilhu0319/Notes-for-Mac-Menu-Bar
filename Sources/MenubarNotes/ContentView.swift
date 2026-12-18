@@ -34,7 +34,10 @@ struct ContentView: View {
             if pendingDelete != nil { confirmBar } else { footer }
         }
         .frame(width: 360, height: 440)
-        .onAppear { showScratch = true; showCode = false }   // every time the panel opens, start on Scratch
+        // Every time the panel opens, start on Scratch.
+        .onReceive(NotificationCenter.default.publisher(for: .notebarWillOpen)) { _ in
+            showScratch = true; showCode = false
+        }
     }
 
     // MARK: Tabs row
@@ -153,10 +156,20 @@ struct ContentView: View {
         guard note.locked else { action(); return }
         let context = LAContext()
         var error: NSError?
-        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else { return }
-        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { success, _ in
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
+            NSLog("Notebar unlock unavailable: \(error?.localizedDescription ?? "unknown")")
+            return
+        }
+        // Keep the panel open while the prompt is up: if it closed, macOS would cancel the prompt.
+        AppDelegate.setPinned(true)
+        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { success, err in
+            _ = context   // keep the context alive until macOS answers; freeing it early cancels the prompt
+            if let err { NSLog("Notebar unlock failed: \(err.localizedDescription) (code \((err as NSError).code))") }
             // The reply arrives on a background thread; UI state must change on the main thread.
-            DispatchQueue.main.async { if success { action() } }
+            DispatchQueue.main.async {
+                AppDelegate.setPinned(false)
+                if success { action() }
+            }
         }
     }
 
